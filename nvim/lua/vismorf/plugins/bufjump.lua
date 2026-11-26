@@ -6,9 +6,19 @@ vim.api.nvim_create_autocmd("VimEnter", {
 		vim.cmd.clearjumps()
 	end,
 })
-local opts = { silent = true, noremap = true }
-vim.api.nvim_set_keymap("n", "<S-k>", ":lua require('bufjump').forward()<cr>", opts)
-vim.api.nvim_set_keymap("n", "<S-j>", ":lua require('bufjump').backward()<cr>", opts)
+vim.keymap.set("n", "<S-k>", function()
+	local win_info = vim.fn.getwininfo(vim.api.nvim_get_current_win())[1]
+	if win_info.quickfix ~= 1 then
+		require("bufjump").forward()
+	end
+end)
+vim.keymap.set("n", "<S-j>", function()
+	local win_info = vim.fn.getwininfo(vim.api.nvim_get_current_win())[1]
+	if win_info.quickfix ~= 1 then
+		require("bufjump").backward()
+	end
+end)
+
 return {
 	"bufjump.nvim",
 	event = "DeferredUIEnter",
