@@ -71,11 +71,14 @@ end
 
 vim.api.nvim_create_autocmd({ "UiEnter", "WinEnter" }, {
 	group = group,
-	callback = function()
+	callback = function(e)
 		local win = vim.api.nvim_get_current_win()
-
+		local buftype = vim.api.nvim_get_option_value("buftype", { buf = e.buf })
 		if vim.api.nvim_win_get_config(win).relative ~= "" then
 			vim.o.statusline = " "
+			return
+		end
+		if buftype == "quickfix" then
 			return
 		end
 
