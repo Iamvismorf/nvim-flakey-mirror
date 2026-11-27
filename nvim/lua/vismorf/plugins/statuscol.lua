@@ -1,3 +1,4 @@
+--todo: handle current index out of viewport lnum^
 return {
 	"statuscol.nvim",
 	after = function()
@@ -14,8 +15,19 @@ return {
 					text = {
 						"%=",
 						function(args)
-							local mode = vim.fn.mode()
+							local mode = vim.api.nvim_get_mode().mode
 							local normalised_mode = vim.fn.strtrans(mode):lower():gsub("%W", "")
+
+							local pad = ""
+							if vim.api.nvim_get_option_value("buftype", { buf = args.buf }) == "quickfix" then
+								pad = " "
+								if
+									args.lnum == vim.fn.getloclist(0, { idx = 0 }).idx
+									or args.lnum == vim.fn.getqflist({ idx = 0 }).idx
+								then
+									pad = " >"
+								end
+							end
 
 							local line = builtin.lnumfunc(args)
 							if args.virtnum < 0 then
@@ -62,10 +74,10 @@ return {
 
 								if winline >= norm_s_row and (winline <= norm_e_row or norm_e_row < 0) then
 									line = line:gsub("%%#LineNr#", "")
-									return "%#CursorLineNr#" .. line
+									return "%#CursorLineNr#" .. line .. pad
 								end
 							end
-							return line
+							return line .. pad
 						end,
 						" ",
 					},
