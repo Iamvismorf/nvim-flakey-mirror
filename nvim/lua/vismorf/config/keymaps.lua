@@ -1,20 +1,11 @@
 -- todo: keybinds for cnext, cprev <c-,>/<c-.>
--- remap = true means if a key you map to is itself mapped to something else, that second mapping will also trigger.
-local map = function(mode, lhs, rhs, opts)
-	if type(lhs) == "table" then
-		for _, keymap in ipairs(lhs) do
-			vim.keymap.set(mode, keymap, rhs, opts)
-		end
-	else
-		vim.keymap.set(mode, lhs, rhs, opts)
-	end
-end
+local map = require("vismorf.lib").map
 local group = vim.api.nvim_create_augroup("cmdwindow", {})
 
 -- highlights from %s not available
 -- sadge not planned see: https://github.com/neovim/neovim/issues/30340#event-27478325978
 map("n", { ":", ";" }, "q:i")
-map("n", "<esc>", function()
+map("n", "<esc>", function() --todo:prio handle qflist and llist
 	local win_info = vim.fn.getwininfo(vim.api.nvim_get_current_win())[1]
 	if vim.fn.getcmdwintype() ~= "" or win_info.quickfix == 1 then
 		vim.cmd.close()
