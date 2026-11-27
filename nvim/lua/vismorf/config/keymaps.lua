@@ -1,5 +1,5 @@
--- todo: keybinds for cnext, cprev
--- remap means if a key you map to is itself mapped to something else, that second mapping will also trigger.
+-- todo: keybinds for cnext, cprev <c-,>/<c-.>
+-- remap = true means if a key you map to is itself mapped to something else, that second mapping will also trigger.
 local map = function(mode, lhs, rhs, opts)
 	if type(lhs) == "table" then
 		for _, keymap in ipairs(lhs) do
@@ -38,6 +38,32 @@ vim.api.nvim_create_autocmd({ "CmdwinEnter", "VimResized" }, {
 		})
 	end,
 })
+
+vim.keymap.set("n", "]l", function()
+	vim.cmd("silent! keepjumps " .. vim.v.count1 .. "lnext")
+end)
+vim.keymap.set("n", "]q", function()
+	vim.cmd("silent! keepjumps " .. vim.v.count1 .. "cnext")
+end)
+map("n", ">", function()
+	if vim.fn.getloclist(0, { winid = 0 }).winid ~= 0 then
+		return "]l" --lnext
+	end
+	return ">"
+end, { expr = true, remap = true })
+
+vim.keymap.set("n", "[l", function()
+	vim.cmd("silent! keepjumps " .. vim.v.count1 .. "lprev")
+end)
+vim.keymap.set("n", "[q", function()
+	vim.cmd("silent! keepjumps " .. vim.v.count1 .. "cprev")
+end)
+map("n", "<", function()
+	if vim.fn.getloclist(0, { winid = 0 }).winid ~= 0 then
+		return "[l" --lprev
+	end
+	return "<"
+end, { expr = true, remap = true })
 
 map("n", "<leader>o", "]<space>", { remap = true })
 map("n", "<leader>O", "[<space>", { remap = true })
