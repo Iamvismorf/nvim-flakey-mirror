@@ -12,8 +12,8 @@ vim.diagnostic.config({
 			[vim.diagnostic.severity.INFO] = "󰧞",
 		},
 		numhl = {
-			[vim.diagnostic.severity.ERROR] = "ErrorMsg",
-			[vim.diagnostic.severity.WARN] = "WarningMsg",
+			[vim.diagnostic.severity.ERROR] = "DiagnosticError",
+			[vim.diagnostic.severity.WARN] = "DiagnosticWarn",
 			[vim.diagnostic.severity.HINT] = "DiagnosticHint",
 			[vim.diagnostic.severity.INFO] = "DiagnosticInfo",
 		},
