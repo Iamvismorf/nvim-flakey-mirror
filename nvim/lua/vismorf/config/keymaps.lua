@@ -1,16 +1,35 @@
 -- todo: keybinds for cnext, cprev <c-,>/<c-.>
-local map = require("vismorf.lib").map
+local lib = require("vismorf.lib")
+local map = lib.map
 local group = vim.api.nvim_create_augroup("cmdwindow", {})
+local RVS = lib.RVS:new()
+vim.api.nvim_create_autocmd({ "BufWinEnter", "WinEnter" }, {
+	callback = function()
+		vim.schedule(function()
+			local win = vim.api.nvim_get_current_win()
+			local wininfo = vim.fn.getwininfo(win)[1]
+			if not vim.api.nvim_win_is_valid(win) then
+				return
+			end
+
+			if wininfo.quickfix == 1 then
+				RVS:add(win)
+			end
+		end)
+	end,
+})
 
 -- highlights from %s not available
 -- sadge not planned see: https://github.com/neovim/neovim/issues/30340#event-27478325978
 map("n", { ":", ";" }, "q:i")
-map("n", "<esc>", function() --todo:prio handle qflist and llist
-	local win_info = vim.fn.getwininfo(vim.api.nvim_get_current_win())[1]
-	if vim.fn.getcmdwintype() ~= "" or win_info.quickfix == 1 then
+map("n", "<esc>", function()
+	local has_list = vim.fn.getloclist(0, { winid = 0 }).winid ~= 0 or vim.fn.getqflist({ winid = 0 }).winid ~= 0
+	if vim.fn.getcmdwintype() ~= "" then
 		vim.cmd.close()
 	elseif vim.v.hlsearch == 1 then
 		vim.cmd.noh()
+	elseif has_list and RVS:length() > 0 then
+		vim.api.nvim_win_close(RVS:pop(), true)
 	end
 end)
 vim.api.nvim_create_autocmd({ "CmdwinEnter", "VimResized" }, {
@@ -37,7 +56,7 @@ vim.keymap.set("n", "]q", function()
 	vim.cmd("silent! keepjumps " .. vim.v.count1 .. "cnext")
 end)
 map("n", ">", function()
-	if vim.fn.getloclist(0, { winid = 0 }).winid ~= 0 then
+	if vim.fn.getloclist(0, { winid = 0 }).winid ~= 0 then -- if loclist is visible/ hasLocklist
 		return "]l" --lnext
 	end
 	return ">"
@@ -67,7 +86,7 @@ map({ "n", "v", "x" }, "<leader>D", '"+D')
 map("n", "<leader>cc", "gcc", { remap = true })
 map("v", "<leader>c", "gc", { remap = true })
 
-map("n", { "ZZ", "<C-e>", "<C-y>", "<C-z>" }, "<nop>")
+-- map("n", { "ZZ", "<C-e>", "<C-y>", "<C-z>" }, "<nop>")
 
 map("n", "<leader>x", function()
 	require("snacks").bufdelete.delete()
